@@ -1,0 +1,139 @@
+--- TICKER CSS ---
+#{{ID}} .rep-bottom-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--v-width, 90%);
+    box-sizing: border-box;
+    height: 40px;
+    background: white;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    font-family: 'Bahnschrift', 'Roboto Condensed', sans-serif;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    opacity: 0;
+    transform: {{ANIMATION_IN_TRANSFORM}};
+    transition: all {{ANIMATION_DURATION}}s {{ANIMATION_EASE}};
+}
+#{{ID}} .ticker-track {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    animation: rep-scroll 25s linear infinite;
+    padding-left: 100%;
+}
+#{{ID}} .ticker-item {
+    color: #00143c;
+    font-size: 24px;
+    font-weight: 600;
+    text-transform: uppercase;
+    padding: 0 20px;
+}
+#{{ID}} .ticker-sep {
+    width: 12px;
+    height: 24px;
+    background: #c8102e;
+    transform: skewX(-30deg);
+    margin: 0 10px;
+}
+@keyframes rep-scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+--- TICKER JS ---
+(() => { 
+    const root = document.getElementById("{{ID}}"); 
+    const container = root.querySelector('.rep-bottom-bar'); 
+    const tickerTrack = root.querySelector('.ticker-track'); 
+    
+    root.__slt_show = () => { 
+        const delay = "{{ANIMATION_DELAY}}" || 0; 
+        const el = root.querySelector('[class*="container"], [class*="plate"], [class*="box"], [class*="bar"], [class*="panel"]') || root.children[0]; 
+        if(el) el.style.transitionDelay = `${delay}s`; 
+        container.style.opacity = '1';
+        container.style.transform = "{{ANIMATION_IDENTITY}}"; 
+        
+        if (tickerTrack) { 
+            setTimeout(() => { 
+                const trackWidth = tickerTrack.scrollWidth || 0; 
+                const speedPxPerSec = (parseFloat("{{speed}}") || parseFloat("{{TICKER_SPEED}}") || 50); 
+                if (speedPxPerSec > 0 && trackWidth > 0) { 
+                    const durationInSeconds = trackWidth / speedPxPerSec; 
+                    tickerTrack.style.animation = 'none'; 
+                    void tickerTrack.offsetWidth; 
+                    tickerTrack.style.animation = `rep-scroll ${durationInSeconds}s linear infinite`; 
+                } 
+            }, 100); 
+        } 
+    }; 
+    
+    root.__slt_hide = () => { 
+        const el = root.querySelector('[class*="container"], [class*="plate"], [class*="box"], [class*="bar"], [class*="panel"]') || root.children[0]; 
+        if(el) el.style.transitionDelay = '0s'; 
+        container.style.opacity = '0';
+        container.style.transform = "{{ANIMATION_OUT_TRANSFORM}}"; 
+    }; 
+})();
+--- CLOCK CSS ---
+#{{ID}} .rep-left-panel {
+    z-index: 50;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 150px;
+    height: 40px;
+    background: #00143c;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    font-family: 'Bahnschrift', 'Roboto Condensed', sans-serif;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    opacity: 0;
+    transform: {{ANIMATION_IN_TRANSFORM}};
+    transition: all {{ANIMATION_DURATION}}s {{ANIMATION_EASE}};
+    border-right: 2px solid rgba(255,255,255,0.1);
+}
+#{{ID}} .rep-clock {
+    height: 40px;
+    background: #000c24;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+--- CLOCK JS ---
+(() => {
+    const root = document.getElementById("{{ID}}");
+    const container = root.querySelector('.rep-left-panel');
+    const clockEl = root.querySelector('.rep-clock');
+
+    let timer;
+    const updateTime = () => {
+        const now = new Date();
+        const h = String(now.getHours());
+        const m = String(now.getMinutes()).padStart(2, '0');
+        if(clockEl) clockEl.textContent = `${h}:${m}`;
+    };
+
+    root.__slt_show = () => {
+        const delay = parseFloat("{{ANIMATION_DELAY}}") || 0;
+        const el = root.querySelector('[class*="container"], [class*="plate"], [class*="box"], [class*="bar"], [class*="panel"]') || root.children[0];
+        if(el) el.style.transitionDelay = `${delay}s`;
+        if(container) {
+            container.style.opacity = '1';
+            container.style.transform = "{{ANIMATION_IDENTITY}}";
+        }
+        updateTime();
+        timer = setInterval(updateTime, 1000);
+    };
+
+    root.__slt_hide = () => {
+        const el = root.querySelector('[class*="container"], [class*="plate"], [class*="box"], [class*="bar"], [class*="panel"]') || root.children[0];
+        if(el) el.style.transitionDelay = '0s';
+        if(container) {
+            container.style.opacity = '0';
+            container.style.transform = "{{ANIMATION_OUT_TRANSFORM}}";
+        }
+        clearInterval(timer);
+    };
+})();

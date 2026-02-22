@@ -1,0 +1,130 @@
+--- TICKER CSS ---
+#{{ID}} .rep-bottom-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--v-width, 90%);
+    box-sizing: border-box;
+    height: 40px;
+    background: white;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    font-family: 'Bahnschrift', 'Roboto Condensed', sans-serif;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    opacity: 0;
+    transform: {{ANIMATION_IN_TRANSFORM}};
+    transition: all {{ANIMATION_DURATION}}s {{ANIMATION_EASE}};
+}
+#{{ID}} .ticker-track {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    animation: rep-scroll 25s linear infinite;
+    padding-left: 100%;
+}
+#{{ID}} .ticker-item {
+    color: #00143c;
+    font-size: 24px;
+    font-weight: 600;
+    text-transform: uppercase;
+    padding: 0 20px;
+}
+#{{ID}} .ticker-sep {
+    width: 12px;
+    height: 24px;
+    background: #c8102e;
+    transform: skewX(-30deg);
+    margin: 0 10px;
+}
+@keyframes rep-scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+--- TICKER JS ---
+(() => { 
+    const root = document.getElementById("{{ID}}"); 
+    const container = root.querySelector('.rep-bottom-bar'); 
+    const tickerTrack = root.querySelector('.ticker-track'); 
+    
+    root.__slt_show = () => { 
+        const delay = "{{ANIMATION_DELAY}}" || 0; 
+        const el = root.querySelector('[class*="container"], [class*="plate"], [class*="box"], [class*="bar"], [class*="panel"]') || root.children[0]; 
+        if(el) el.style.transitionDelay = `${delay}s`; 
+        container.style.opacity = '1';
+        container.style.transform = "{{ANIMATION_IDENTITY}}"; 
+        
+        if (tickerTrack) { 
+            setTimeout(() => { 
+                const trackWidth = tickerTrack.scrollWidth || 0; 
+                const speedPxPerSec = (parseFloat("{{speed}}") || parseFloat("{{TICKER_SPEED}}") || 50); 
+                if (speedPxPerSec > 0 && trackWidth > 0) { 
+                    const durationInSeconds = trackWidth / speedPxPerSec; 
+                    tickerTrack.style.animation = 'none'; 
+                    void tickerTrack.offsetWidth; 
+                    tickerTrack.style.animation = `rep-scroll ${durationInSeconds}s linear infinite`; 
+                } 
+            }, 100); 
+        } 
+    }; 
+    
+    root.__slt_hide = () => { 
+        const el = root.querySelector('[class*="container"], [class*="plate"], [class*="box"], [class*="bar"], [class*="panel"]') || root.children[0]; 
+        if(el) el.style.transitionDelay = '0s'; 
+        container.style.opacity = '0';
+        container.style.transform = "{{ANIMATION_OUT_TRANSFORM}}"; 
+    }; 
+})();
+--- LOWER THIRD CSS ---
+#{{ID}} .rep-top-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--v-width, 90%);
+    box-sizing: border-box;
+    min-height: 80px;
+    background: {{PRIMARY_BG}};
+    color: {{TITLE_COLOR}};
+    display: flex;
+    align-items: center;
+    padding: 0 30px;
+    overflow: hidden;
+    font-family: '{{FONT_FAMILY}}', 'Roboto Condensed', sans-serif;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    opacity: 0;
+    transform: {{ANIMATION_IN_TRANSFORM}};
+    transition: all {{ANIMATION_DURATION}}s {{ANIMATION_EASE}};
+}
+#{{ID}} .rep-title {
+    font-size: {{TITLE_SIZE}}px;
+    font-weight: {{TITLE_WEIGHT}};
+    text-transform: {{TITLE_TRANSFORM}};
+    white-space: pre-line;
+    z-index: 2;
+    letter-spacing: -0.5px;
+}
+#{{ID}} .rep-side-graphic {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 400px;
+    background: url('https://images.unsplash.com/photo-1449844908441-8829872d2607?q=80&w=400&auto=format&fit=crop') center/cover;
+    opacity: 0.8;
+}
+#{{ID}} .rep-side-graphic::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(to right, {{PRIMARY_BG}} 0%, transparent 100%);
+}
+--- LOWER THIRD JS ---
+(() => {
+    const root = document.getElementById("{{ID}}");
+    const container = root.querySelector('.rep-top-bar');
+    root.__slt_show = () => {\n        const delay = "{{ANIMATION_DELAY}}" || 0;\n        const el = root.querySelector('[class*="container"], [class*="plate"], [class*="box"], [class*="bar"], [class*="panel"]') || root.children[0];\n        if(el) el.style.transitionDelay = `${delay}s`;
+        container.style.opacity = '1';
+        container.style.transform = "{{ANIMATION_IDENTITY}}";
+    };
+    root.__slt_hide = () => {\n        const el = root.querySelector('[class*="container"], [class*="plate"], [class*="box"], [class*="bar"], [class*="panel"]') || root.children[0];\n        if(el) el.style.transitionDelay = '0s';
+        container.style.opacity = '0';
+        container.style.transform = "{{ANIMATION_OUT_TRANSFORM}}";
+    };
+})();

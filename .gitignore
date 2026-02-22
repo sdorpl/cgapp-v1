@@ -1,0 +1,53 @@
+# logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# pids
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# libcoverage
+lib-cov
+
+# coverage
+coverage
+
+# nyc coverage
+.nyc_output
+
+# grunt
+.grunt
+
+# bower
+bower_components
+
+# node
+node_modules/
+
+# next.js
+.next/
+
+# nuxt.js
+.nuxt/
+
+# gatsby
+.cache/
+public
+
+# vue
+dist/
+dist-ssr/
+*.local
+
+# dotenv
+.env
+.env.test
+
+# mac/windows
+.DS_Store
+Thumbs.db

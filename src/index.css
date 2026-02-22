@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    background-color: transparent;
+    height: 100%;
+  }
+
+  body {
+    @apply antialiased;
+    background-color: transparent;
+    height: 100%;
+    margin: 0;
+    overflow: auto;
+  }
+
+  #root {
+    height: 100%;
+  }
+}
+
+/* Global styles for VinciFlow templates */
+.lt-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 1080px;
+  pointer-events: none;
+}
