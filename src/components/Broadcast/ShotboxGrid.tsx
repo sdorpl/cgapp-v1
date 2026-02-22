@@ -1,34 +1,99 @@
-import React from 'react';
+import React, { useState } from 'react';
 import type { Graphic } from '../../types/GraphicTypes';
-import { Play } from 'lucide-react';
+import { Play, Trash2, GripVertical } from 'lucide-react';
 
 interface ShotboxGridProps {
     graphics: Graphic[];
     onPreview: (graphic: Graphic) => void;
     onTake: (graphic: Graphic) => void;
+    onDelete: (id: string) => void;
+    onReorder: (newOrder: string[]) => void;
     activeIds?: string[]; // IDs of graphics currently ON AIR
     previewId?: string; // ID of graphic currently in PREVIEW
 }
 
-export const ShotboxGrid: React.FC<ShotboxGridProps> = ({ graphics, onPreview, onTake, activeIds, previewId }) => {
+export const ShotboxGrid: React.FC<ShotboxGridProps> = ({
+    graphics,
+    onPreview,
+    onTake,
+    onDelete,
+    onReorder,
+    activeIds,
+    previewId
+}) => {
+    const [draggedId, setDraggedId] = useState<string | null>(null);
+
+    // Sort by order
+    const sortedGraphics = [...graphics].sort((a, b) => (a.order || 0) - (b.order || 0));
+
+    const handleDragStart = (e: React.DragEvent, id: string) => {
+        setDraggedId(id);
+        e.dataTransfer.setData('text/plain', id);
+        e.dataTransfer.effectAllowed = 'move';
+        // Add a temporary style to the dragged element
+        setTimeout(() => {
+            (e.target as HTMLElement).classList.add('opacity-50');
+        }, 0);
+    };
+
+    const handleDragEnd = (e: React.DragEvent) => {
+        setDraggedId(null);
+        (e.target as HTMLElement).classList.remove('opacity-50');
+    };
+
+    const handleDragOver = (e: React.DragEvent) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+    };
+
+    const handleDrop = (e: React.DragEvent, targetId: string) => {
+        e.preventDefault();
+        const sourceId = e.dataTransfer.getData('text/plain');
+        if (sourceId === targetId) return;
+
+        const currentIds = sortedGraphics.map(g => g.id);
+        const sourceIndex = currentIds.indexOf(sourceId);
+        const targetIndex = currentIds.indexOf(targetId);
+
+        const newIds = [...currentIds];
+        newIds.splice(sourceIndex, 1);
+        newIds.splice(targetIndex, 0, sourceId);
+
+        onReorder(newIds);
+    };
+
     return (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6 p-6 bg-gray-900 h-full overflow-y-auto content-start auto-rows-max">
-            {graphics.map(graphic => {
+        <div
+            className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6 p-6 bg-gray-900 h-full overflow-y-auto content-start auto-rows-max"
+            onDragOver={handleDragOver}
+        >
+            {sortedGraphics.map(graphic => {
                 const isActive = activeIds?.includes(graphic.id);
                 const isPreview = previewId === graphic.id;
 
                 return (
                     <div
                         key={graphic.id}
+                        draggable
+                        onDragStart={(e) => handleDragStart(e, graphic.id)}
+                        onDragEnd={handleDragEnd}
+                        onDragOver={handleDragOver}
+                        onDrop={(e) => handleDrop(e, graphic.id)}
                         onClick={() => onPreview(graphic)}
                         className={`
                             relative w-full aspect-video rounded-xl border-2 cursor-pointer transition-all flex flex-col overflow-hidden group bg-gray-800
                             ${isActive ? 'border-red-600 shadow-[0_0_15px_rgba(220,38,38,0.6)] scale-[1.02] z-10' :
                                 isPreview ? 'border-green-500 shadow-[0_0_15px_rgba(34,197,94,0.6)] scale-[1.02] z-10' :
                                     'border-gray-800/50 hover:border-gray-600 hover:shadow-xl hover:scale-[1.02] hover:z-10'}
+                            ${draggedId === graphic.id ? 'opacity-0' : ''}
                         `}
                         style={{ minHeight: '120px' }} // Fallback min-height
                     >
+                        {/* Drag Handle */}
+                        <div className="absolute top-2 left-2 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 cursor-grab active:cursor-grabbing">
+                            <GripVertical size={16} />
+                        </div>
+
                         {/* Status Indicators */}
                         <div className="absolute top-2 right-2 flex gap-1">
                             {isActive && <div className="w-2 h-2 rounded-full bg-red-600 animate-pulse" />}
@@ -98,13 +163,20 @@ export const ShotboxGrid: React.FC<ShotboxGridProps> = ({ graphics, onPreview, o
                         </div>
 
                         {/* Hover Actions */}
-                        <div className="absolute inset-0 bg-black/80 flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div className="absolute inset-0 bg-black/80 flex items-center justify-center gap-4 opacity-0 group-hover:opacity-100 transition-opacity">
                             <button
                                 onClick={(e) => { e.stopPropagation(); onTake(graphic); }}
-                                className="p-2 bg-red-600 rounded-full text-white hover:bg-red-500 shadow-lg transform hover:scale-110 transition-all"
+                                className="p-3 bg-red-600 rounded-full text-white hover:bg-red-500 shadow-lg transform hover:scale-110 transition-all"
                                 title="WEJDŹ NA ANTENĘ"
                             >
-                                <Play size={20} fill="currentColor" />
+                                <Play size={24} fill="currentColor" />
+                            </button>
+                            <button
+                                onClick={(e) => { e.stopPropagation(); onDelete(graphic.id); }}
+                                className="p-3 bg-gray-700 rounded-full text-gray-300 hover:bg-red-900/80 hover:text-white shadow-lg transform hover:scale-110 transition-all border border-gray-600 hover:border-red-600"
+                                title="USUŃ GRAFIKĘ"
+                            >
+                                <Trash2 size={20} />
                             </button>
                         </div>
                     </div>

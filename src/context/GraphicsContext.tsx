@@ -10,8 +10,15 @@ const initialState: GraphicsState = {
 
 const graphicsReducer = (state: GraphicsState, action: GraphicsAction): GraphicsState => {
     switch (action.type) {
-        case 'ADD_GRAPHIC':
-            return { ...state, graphics: [...state.graphics, action.payload] };
+        case 'ADD_GRAPHIC': {
+            const maxOrder = state.graphics.length > 0
+                ? Math.max(...state.graphics.map(g => g.order || 0))
+                : -1;
+            return {
+                ...state,
+                graphics: [...state.graphics, { ...action.payload, order: maxOrder + 1 }]
+            };
+        }
         case 'UPDATE_GRAPHIC':
             return {
                 ...state,
@@ -30,6 +37,16 @@ const graphicsReducer = (state: GraphicsState, action: GraphicsAction): Graphics
             };
         case 'UPDATE_SETTINGS':
             return { ...state, settings: { ...state.settings, ...action.payload } };
+        case 'REORDER_GRAPHICS': {
+            const newOrder = action.payload; // array of IDs in new order
+            return {
+                ...state,
+                graphics: state.graphics.map(g => {
+                    const index = newOrder.indexOf(g.id);
+                    return index !== -1 ? { ...g, order: index } : g;
+                })
+            };
+        }
         case 'SYNC_STATE':
             return action.payload;
         default:
@@ -111,6 +128,19 @@ export function GraphicsProvider({ children }: { children: React.ReactNode }) {
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ visible: action.payload.visible })
                 });
+            } else if (action.type === 'REORDER_GRAPHICS') {
+                // Bulk update order for all graphics
+                // json-server doesn't support bulk PATCH well without plugins
+                // We'll update each graphic individually for simplicity, though it's not ideal for perf
+                // In a real app, we'd have a bulk update endpoint
+                const updates = action.payload.map((id, index) =>
+                    fetch(`http://localhost:3001/graphics/${id}`, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ order: index })
+                    })
+                );
+                await Promise.all(updates);
             } else if (action.type === 'UPDATE_SETTINGS') {
                 // Assuming settings is a single object in json-server, but json-server default is list.
                 // We structured db.json with "settings" object. json-server routes object roots as singular resource if mapped.

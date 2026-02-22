@@ -32,6 +32,7 @@ export const GraphicRenderer: React.FC<GraphicRendererProps> = ({ graphics, rend
             ...style
         }}>
             {graphics
+                .sort((a, b) => (a.order || 0) - (b.order || 0))
                 .map(g => {
                     let rendered = null;
 

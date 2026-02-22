@@ -27,7 +27,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ graphic, onChang
     };
 
     // Templates that don't support subtitle rendering
-    const noSubtitleTemplates = ['republika-lower-third', 'republika-composite', 'republika-ticker', 'republika-clock'];
+    const noSubtitleTemplates = ['republika-ticker', 'republika-clock'];
     const hasSubtitle = !graphic || !noSubtitleTemplates.includes((graphic as any).templateId || '');
 
     if (!graphic) {

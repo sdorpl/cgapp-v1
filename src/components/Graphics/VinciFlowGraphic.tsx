@@ -248,6 +248,7 @@ const VinciFlowGraphic: React.FC<VinciFlowGraphicProps> = ({ template, data, vis
             isTransitioning.current = false; // Reset flag on show
             try {
                 if (rootEl.__slt_show && typeof rootEl.__slt_show === 'function') {
+                    rootEl.style.display = 'block'; // Make sure the element is visible before animating
                     rootEl.__slt_show();
                 } else {
                     rootEl.style.display = 'block';

@@ -114,6 +114,7 @@ export interface GraphicBase {
     style?: GraphicStyle;
     layout?: GraphicLayout;
     animation?: GraphicAnimation;
+    order?: number;
 }
 
 export interface TitleLine {
@@ -237,4 +238,5 @@ export type GraphicsAction =
     | { type: 'REMOVE_GRAPHIC'; payload: string }
     | { type: 'SET_VISIBLE'; payload: { id: string; visible: boolean } }
     | { type: 'UPDATE_SETTINGS'; payload: Partial<AppSettings> }
+    | { type: 'REORDER_GRAPHICS'; payload: string[] }
     | { type: 'SYNC_STATE'; payload: GraphicsState };

@@ -240,6 +240,8 @@ const ControlPanelPage: React.FC = () => {
                                 graphics={state.graphics}
                                 onPreview={handlePreview}
                                 onTake={handleTake}
+                                onDelete={(id) => dispatch({ type: 'REMOVE_GRAPHIC', payload: id })}
+                                onReorder={(newOrder) => dispatch({ type: 'REORDER_GRAPHICS', payload: newOrder })}
                                 activeIds={activeGraphics.map(g => g.id)}
                                 previewId={previewGraphic?.id}
                             />
